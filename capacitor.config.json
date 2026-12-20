@@ -1,0 +1,9 @@
+{
+  "appId": "uk.co.wordvomit.app",
+  "appName": "Word Vomit",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#191b20"
+  }
+}

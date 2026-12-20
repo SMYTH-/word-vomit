@@ -83,3 +83,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible 
   .hero-tiles span {font-size:13px}
 }
 @media(max-width:360px) {.sticker {width:38px;height:38px;font-size:9px}.sticker.one {left:0;top:85px}.sticker.two {right:0;top:105px}}
+
+/* iOS safe areas (also works in mobile Safari). */
+.app {padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(18px, env(safe-area-inset-left,0px));padding-right:max(18px, env(safe-area-inset-right,0px));}
+@media(max-width:445px){.app{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}}
