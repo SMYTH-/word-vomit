@@ -1,7 +1,7 @@
 import React,{useState,useEffect,useRef} from 'react';
 type Game=any;
 const twistInfo:any={classic:{name:'Straight Face',icon:'●',desc:'Make the funniest answer with the words you get.',class:'classic'},sabotage:{name:'Sabotage',icon:'✦',desc:'Choose a ridiculous word your rival must use. They choose one for someone else.',class:'sabotage'},mystery:{name:'Secret Word',icon:'◆',desc:'Use your private secret word to earn two extra points.',class:'mystery'}};
-const sampleHand='I you we it the a an and but is was with for my your tiny royal sausage biscuit council goose secret furious enormous suspicious cheese garden fridge mayor chaos purple loudly fancy pants absolutely sorry definitely because love please help disaster'.split(' ');
+const sampleHand='I you we it the a an and but is was with for my your tiny royal sausage biscuit council goose secret furious enormous suspicious cheese garden fridge mayor chaos purple loudly fancy pants absolutely sorry definitely because love please help disaster not to on in at by from they me our do can would will want need more up down out cheeky slippery juicy squeeze wiggle jiggle moan blush towel pillow cucumber cream fluffy'.split(' ');
 const sorted=(g:Game)=>[...g.players].sort((a:any,b:any)=>b.score-a.score);
 const names=(g:Game,ids:string[])=>g.players.filter((p:any)=>ids.includes(p.id)).map((p:any)=>p.name).join(' & ');
 const copyText=async(s:string)=>{if(navigator.clipboard)await navigator.clipboard.writeText(s);else throw Error('Clipboard unavailable')};

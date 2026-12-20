@@ -7,10 +7,10 @@ A mobile-first multiplayer comedy game built with React, Vite, TypeScript and No
 - 3–12 players join using a five-character room code or link.
 - Choose party (everyone writes) or head-to-head (two writers, the other players vote). Writers rotate towards the least-played players.
 - Choose 5, 7 or 10 rounds and a 45, 60 or 90 second writing timer.
-- Each round deals 43 new word tiles. Use up to ten to write a reply. Drafts are saved and timeouts submit the latest saved draft.
+- Each round deals 75 new word tiles (25 connecting words, 38 general words, 12 cheeky words). Use up to ten to write a reply. Drafts are saved and timeouts submit the latest saved draft.
 - Round twists are shuffled: Straight Face, Sabotage (choose a word a rival must use, automatically appended if they omit it), Secret Word (+2 points for using the private mystery word).
 - Anonymous group voting awards one point per vote, +2 for round winners, +2 for successful secret words. Highest cumulative points wins.
-- Add up to 40 custom prompts to mix into a 150-prompt original deck.
+- Add up to 40 custom prompts to mix into a 200-prompt original deck, including 50 double-meaning prompts.
 - Big-screen mode shows the room code, prompts, timer, answers and scoreboard without revealing private hands, private secret words or voting identities.
 - Existing rooms from v2 require a new room. The SQLite database format is unchanged.
 
