@@ -1,24 +1,59 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {mkdtempSync} from 'node:fs';
-import {tmpdir} from 'node:os';
-import {join} from 'node:path';
-process.env.DATA_DIR=mkdtempSync(join(tmpdir(),'wv-test-'));
-const {POST}=await import('../server/game.ts');
-test('three players can complete a judge round and retain their tile stash',async()=>{
- const ids=Array.from({length:3},()=>crypto.randomUUID());let code;
- async function act(action,i,extra={}){const res=await POST(new Request('http://localhost/api/game',{method:'POST',body:JSON.stringify({action,id:ids[i],name:['Dom','Alex','Sam'][i],code,...extra})}));const g=await res.json();assert.equal(res.status,200,JSON.stringify(g));return g;}
- let g=await act('create',0,{seconds:90});code=g.code;
+import {mkdtempSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
+process.env.DATA_DIR=mkdtempSync(join(tmpdir(),'wv-v3-'));
+const {POST}=await import('../server/game.ts');const {deck}=await import('../server/prompts.ts');
+async function game(twist,format='party',custom=[]){
+ const ids=Array.from({length:3},()=>crypto.randomUUID());let code='';
+ async function act(action,i=0,extra={},ok=true){const response=await POST(new Request('http://localhost/api/game',{method:'POST',body:JSON.stringify({action,id:ids[i],name:['Dom','Alex','Sam'][i],code,...extra})}));const g=await response.json();if(ok)assert.equal(response.status,200,JSON.stringify(g));else assert.notEqual(response.status,200);return g}
+ let g=await act('create',0,{seconds:60,total:5,twists:[twist],format,custom});code=g.code;
  await Promise.all([act('join',1),act('join',2)]);
- g=await act('start',0);assert.equal(g.phase,'prompt');assert.equal(g.hand.length,75);const words=g.hand;
- const views=await Promise.all(ids.map((_,i)=>act('state',i)));
- await act('begin',0);
- for(let i=0;i<3;i++)g=await act('submit',i,{round:1,words:[0,1]});
- assert.equal(g.phase,'read');assert.equal(g.answers[0].id,views[2].me);
- for(let i=0;i<3;i++)g=await act('readNext',0);
- assert.equal(g.phase,'spin');
- g=await act('spin',0);let judge=views.findIndex(v=>v.me===g.judge);
- const target=views.find(v=>v.me!==g.judge).me;
- g=await act('pick',judge,{target});assert.equal(g.phase,'result');assert.equal(g.players.find(p=>p.id===target).score,1);
- g=await act('next',0);assert.deepEqual(g.hand.slice(0,73),words.slice(2));assert.equal(g.hand.length,75);
+ g=await act('start');assert.equal(g.phase,'prompt');return {act,g,views:await Promise.all(ids.map((_,i)=>act('state',i)))};
+}
+test('150 unique original prompts',()=>{assert.equal(deck.length,150);assert.equal(new Set(deck.map(p=>p.text)).size,150);});
+test('classic: 43 tiles, autosave, anonymous voting, winner scoring, custom prompts, spectator privacy',async()=>{
+ let {act,g,views}=await game('classic','party',['My unique custom prompt']);
+ assert.equal(g.prompt.text,'My unique custom prompt');assert.equal(g.hand.length,43);
+ await act('begin');await act('draft',0,{round:1,seq:1,words:[0,1,2]});assert.deepEqual((await act('state')).draft,[0,1,2]);
+ let tv=await act('watch');assert.equal(tv.hand.length,0);assert.equal(tv.answers.length,0);assert.equal(tv.canVote,false);assert.equal(tv.isHost,false);
+ for(let i=0;i<3;i++)g=await act('submit',i,{round:1,words:[0,1]});assert.equal(g.phase,'vote');assert.ok(g.answers.every(a=>!a.name&&a.id.startsWith('slot-')));
+ views=await Promise.all([0,1,2].map(i=>act('state',i)));const a=views.map(v=>v.answers.find(a=>a.own).id);
+ await act('vote',0,{round:1,target:a[0]},false);
+ await act('vote',0,{round:1,target:a[1]});await act('vote',1,{round:1,target:a[0]});g=await act('vote',2,{round:1,target:a[0]});
+ assert.equal(g.phase,'result');assert.equal(g.players[0].score,4);assert.equal(g.answers.find(x=>x.name==='Dom').award.total,4);
+ g=await act('next');assert.equal(g.round,2);assert.equal(g.phase,'prompt');assert.equal(g.hand.length,43);assert.notEqual(g.prompt.text,'My unique custom prompt');
+});
+test('sabotage: assign required words, auto insert and vote',async()=>{
+ let {act,g}=await game('sabotage');g=await act('begin');assert.equal(g.phase,'sabotage');
+ let v=await Promise.all([0,1,2].map(i=>act('state',i)));
+ for(let i=0;i<3;i++)g=await act('sabotage',i,{round:1,index:v[i].sabotage.options[0].index});
+ assert.equal(g.phase,'write');v=await Promise.all([0,1,2].map(i=>act('state',i)));assert.ok(v.every(x=>x.forced));
+ for(let i=0;i<3;i++)g=await act('submit',i,{round:1,words:[(v[i].forced.index+1)%43]});
+ for(let i=0;i<3;i++){const own=(await act('state',i)).answers.find(a=>a.own);assert.ok(own.text.split(' ').includes(v[i].forced.word));}
+});
+test('mystery: secret hidden from spectators, points awarded',async()=>{
+ let {act,g,views}=await game('mystery');assert.ok(views.every(v=>v.secret));assert.equal((await act('watch')).secret,undefined);
+ await act('begin');for(let i=0;i<3;i++)g=await act('submit',i,{round:1,words:[views[i].secret.index]});
+ views=await Promise.all([0,1,2].map(i=>act('state',i)));const a=views.map(v=>v.answers.find(a=>a.own).id);
+ for(let i=0;i<3;i++)g=await act('vote',i,{round:1,target:a[(i+1)%3]});assert.equal(g.phase,'result');assert.ok(g.answers.every(a=>a.award.bonus===2&&a.secret));assert.ok(g.players.every(p=>p.score===5));
+});
+test('duel rotates writers, non-writers vote',async()=>{
+ let {act,g,views}=await game('classic','duel');assert.equal(views.filter(v=>v.active).length,2);
+ await act('begin');const out=views.findIndex(v=>!v.active);await act('submit',out,{round:1,words:[0]},false);
+ for(let i=0;i<3;i++)if(i!==out)g=await act('submit',i,{round:1,words:[0]});
+ assert.equal(g.phase,'vote');await act('vote',(out+1)%3,{round:1,target:g.answers[0].id},false);g=await act('vote',out,{round:1,target:g.answers[0].id});assert.equal(g.phase,'result');
+ g=await act('next');assert.equal((await act('state',out)).active,true);
+});
+test('autosaved drafts become answers when writing timer runs out',async()=>{
+ let {act,g}=await game('classic');await act('begin');await act('draft',0,{round:1,seq:1,words:[0,1]});await act('draft',1,{round:1,seq:1,words:[0]});
+ const now=Date.now;Date.now=()=>now()+61000;try{g=await act('state');assert.equal(g.phase,'vote');assert.equal(g.answers.length,2)}finally{Date.now=now}
+});
+test('five rounds lead to the match scoreboard and replay resets scores',async()=>{
+ let {act,g}=await game('classic');for(let round=1;round<=5;round++){
+ await act('begin');for(let i=0;i<3;i++)g=await act('submit',i,{round,words:[0]});
+ const views=await Promise.all([0,1,2].map(i=>act('state',i)));const slots=views.map(v=>v.answers.find(a=>a.own).id);
+ for(let i=0;i<3;i++)g=await act('vote',i,{round,target:slots[(i+1)%3]});
+ assert.equal(g.phase,'result');g=await act('next');assert.equal(g.phase,round===5?'end':'prompt');
+ }
+ g=await act('replay');assert.equal(g.phase,'lobby');assert.ok(g.players.every(p=>p.score===0));
 });

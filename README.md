@@ -1,33 +1,28 @@
-# Word Vomit! — Railway edition
+# Word Vomit — version 3
 
-A mobile-first multiplayer comedy game, ported from the latest published Word Vomit site. The React client, 125 prompts, rules, word bank, room-code invitations and game modes are preserved. The server runs on Node.js 24 with SQLite. No ChatGPT authentication or Cloudflare binding is required. New rooms do not share data with the hosted ChatGPT version.
+A mobile-first multiplayer comedy game built with React, Vite, TypeScript and Node 24 + SQLite. Hosted on Railway with a persistent /data volume. This version replaces the earlier board-game-inspired rule set with a distinct original points-based game.
 
-## Deploy from the Railway CLI
+## Play
 
-1. Extract this ZIP and open the word-vomit-railway folder in your terminal.
-2. Confirm you're logged into the intended Railway account: `railway whoami`.
-3. To deploy to a new project, run `railway up --new --name word-vomit`. Choose the intended workspace if prompted. Alternatively, use `railway init --name word-vomit` then `railway up` on an older CLI version.
-4. In Railway, select the new app service (link it with `railway service` if needed). Attach a persistent volume with mount path `/data`, via the dashboard or `railway volume add --mount-path /data`. Railway sets RAILWAY_VOLUME_MOUNT_PATH automatically; the server uses it for its database. Set DATA_DIR=/data only if your environment doesn't provide the mount variable. Do this before inviting players: without the volume, redeploys can discard rooms.
-5. Run `railway domain` to generate a shareable HTTPS URL. Share it with friends; each player enters the room code. The server listens on Railway's provided PORT. The Dockerfile builds the frontend and launches the server; /health is the health-check URL.
-6. Inspect the deployment logs and test a game on three phones.
+- 3–12 players join using a five-character room code or link.
+- Choose party (everyone writes) or head-to-head (two writers, the other players vote). Writers rotate towards the least-played players.
+- Choose 5, 7 or 10 rounds and a 45, 60 or 90 second writing timer.
+- Each round deals 43 new word tiles. Use up to ten to write a reply. Drafts are saved and timeouts submit the latest saved draft.
+- Round twists are shuffled: Straight Face, Sabotage (choose a word a rival must use, automatically appended if they omit it), Secret Word (+2 points for using the private mystery word).
+- Anonymous group voting awards one point per vote, +2 for round winners, +2 for successful secret words. Highest cumulative points wins.
+- Add up to 40 custom prompts to mix into a 150-prompt original deck.
+- Big-screen mode shows the room code, prompts, timer, answers and scoreboard without revealing private hands, private secret words or voting identities.
+- Existing rooms from v2 require a new room. The SQLite database format is unchanged.
 
-SQLite needs a single app replica with the persistent volume mounted. Rooms expire after 24 hours without updates. Railway compute and storage charges depend on your plan/usage. Do not put a Railway token in this project's source.
-
-## Local development
-
-With Node 24:
+## Development
 
 ```sh
 npm ci
-npm run build
 npm test
+npm run build
 npm start
 ```
 
-Visit http://localhost:3000. DATA_DIR can override the default ./data path; PORT can override 3000. For separate players testing locally, use separate browser profiles/private windows. The app intentionally does not copy data from the existing ChatGPT-hosted version.
+Server binds to PORT (default 3000). DATA_DIR defaults to ./data locally. On Railway it uses RAILWAY_VOLUME_MOUNT_PATH. Keep one replica with a persistent volume. Old rooms expire after 24 hours.
 
-## Deployment docs
-
-- https://docs.railway.com/cli/up
-- https://docs.railway.com/cli/volume
-- https://docs.railway.com/cli/domain
+The Word Vomit name is provisional for commercial use and has not been trademark-cleared. The prompt deck was independently authored for this release; comprehensive third-party content/IP clearance has not been performed.
