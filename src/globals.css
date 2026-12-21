@@ -83,3 +83,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible 
   .hero-tiles span {font-size:13px}
 }
 @media(max-width:360px) {.sticker {width:38px;height:38px;font-size:9px}.sticker.one {left:0;top:85px}.sticker.two {right:0;top:105px}}
+
+/* Two-player ratings */
+.rating-labels{display:flex;justify-content:space-between;margin-top:8px}.pair-ratings button{font-size:20px;min-height:52px}.pair-answer{cursor:default}.pair-ratings button.selected:disabled{opacity:1}

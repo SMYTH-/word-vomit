@@ -58,3 +58,39 @@ test('five rounds lead to the match scoreboard and replay resets scores',async()
  }
  g=await act('replay');assert.equal(g.phase,'lobby');assert.ok(g.players.every(p=>p.score===0));
 });
+
+test('pair mode requires exactly two players, both write and privately rate, then resets ratings',async()=>{
+ const ids=Array.from({length:3},()=>crypto.randomUUID());let code='';
+ async function act(action,i=0,extra={},ok=true){const response=await POST(new Request('http://localhost/api/game',{method:'POST',body:JSON.stringify({action,id:ids[i],name:['Dom','Alex','Sam'][i],code,...extra})}));const g=await response.json();if(ok)assert.equal(response.status,200,JSON.stringify(g));else assert.notEqual(response.status,200);return g}
+ let g=await act('create',0,{format:'pair',twists:['classic'],total:5});code=g.code;assert.equal(g.format,'pair');
+ await act('start',0,{},false);await act('join',1);await act('join',2,{},false);g=await act('start');assert.equal(g.players.length,2);assert.equal(g.hand.length,75);
+ for(let round=1;round<=5;round++){
+  await act('begin');await act('submit',0,{round,words:[0,1]});g=await act('submit',1,{round,words:[0,1]});
+  assert.equal(g.phase,'vote');assert.equal(g.canVote,true);
+  assert.equal(g.myRating,undefined);assert.equal((await act('watch')).canVote,false);
+  await act('vote',0,{round,target:'slot-0'},false);await act('rate',0,{round,rating:0},false);await act('rate',0,{round,rating:6},false);await act('rate',0,{round,rating:2.5},false);await act('rate',0,{round:round-1,rating:2},false);
+  await act('rate',0,{round,rating:2});await act('rate',0,{round,rating:5},false);
+  const other=await act('state',1);assert.equal(other.myRating,undefined);assert.ok(other.answers.every(a=>a.award===undefined));assert.equal((await act('watch')).myRating,undefined);
+  g=await act('rate',1,{round,rating:5});assert.equal(g.phase,'result');assert.equal(g.answers.find(a=>a.name==='Dom').award.rating,5);assert.equal(g.answers.find(a=>a.name==='Dom').award.total,7);assert.equal(g.answers.find(a=>a.name==='Alex').award.total,2);assert.equal(g.players[0].score,round*7);assert.equal(g.players[1].score,round*2);
+  g=await act('next');assert.equal(g.phase,round===5?'end':'prompt');if(round<5)assert.equal(g.myRating,undefined);
+ }
+ g=await act('replay');assert.equal(g.phase,'lobby');assert.equal(g.format,'pair');assert.ok(g.players.every(p=>p.score===0));assert.equal(g.myRating,undefined);
+});
+
+test('pair sabotage and secret word support ties, rating timeout, and incomplete answers',async()=>{
+ for(const twist of ['sabotage','mystery']){
+  const ids=[crypto.randomUUID(),crypto.randomUUID()];let code='';
+  async function act(action,i=0,extra={}){const res=await POST(new Request('http://localhost/api/game',{method:'POST',body:JSON.stringify({action,id:ids[i],name:['Dom','Alex'][i],code,...extra})}));const v=await res.json();assert.equal(res.status,200,JSON.stringify(v));return v}
+  let g=await act('create',0,{format:'pair',twists:[twist]});code=g.code;await act('join',1);await act('start');await act('begin');
+  if(twist==='sabotage'){const views=await Promise.all([0,1].map(i=>act('state',i)));for(let i=0;i<2;i++)await act('sabotage',i,{round:1,index:views[i].sabotage.options[0].index});}
+  const views=await Promise.all([0,1].map(i=>act('state',i)));for(let i=0;i<2;i++)g=await act('submit',i,{round:1,words:[twist==='mystery'?views[i].secret.index:(views[i].forced.index+1)%75]});
+  assert.equal(g.phase,'vote');await act('rate',0,{round:1,rating:4});g=await act('rate',1,{round:1,rating:4});assert.equal(g.phase,'result');assert.equal(g.winners.length,2);assert.ok(g.answers.every(a=>a.award.total===(twist==='mystery'?8:6)));
+  if(twist==='mystery'){
+   await act('next');await act('begin');await act('draft',0,{round:2,seq:1,words:[0]});
+   const now=Date.now;Date.now=()=>now()+61000;
+   try{g=await act('state');assert.equal(g.phase,'vote');assert.equal(g.answers.length,1);assert.equal(g.canVote,false);assert.equal((await act('state',1)).canVote,true);g=await act('rate',1,{round:2,rating:3});assert.equal(g.phase,'result');assert.equal(g.answers[0].award.rating,3)}finally{Date.now=now}
+   await act('next');await act('begin');await act('submit',0,{round:3,words:[0]});await act('submit',1,{round:3,words:[0]});await act('rate',0,{round:3,rating:5});
+   Date.now=()=>now()+41000;try{g=await act('state');assert.equal(g.phase,'result');assert.equal(g.answers.find(a=>a.name==='Alex').award.rating,5);assert.equal(g.answers.find(a=>a.name==='Dom').award.rating,0)}finally{Date.now=now}
+  }
+ }
+});
