@@ -87,3 +87,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible 
 /* iOS safe areas (also works in mobile Safari). */
 .app {padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(18px, env(safe-area-inset-left,0px));padding-right:max(18px, env(safe-area-inset-right,0px));}
 @media(max-width:445px){.app{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}}
+
+/* Two-player ratings */
+.rating-labels{display:flex;justify-content:space-between;margin-top:8px}.pair-ratings button{font-size:20px;min-height:52px}.pair-answer{cursor:default}.pair-ratings button.selected:disabled{opacity:1}
