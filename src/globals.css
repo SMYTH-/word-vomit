@@ -86,3 +86,32 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible 
 
 /* Two-player ratings */
 .rating-labels{display:flex;justify-content:space-between;margin-top:8px}.pair-ratings button{font-size:20px;min-height:52px}.pair-answer{cursor:default}.pair-ratings button.selected:disabled{opacity:1}
+
+/* Launch polish — retain the original colour palette and tile styling. */
+.how-to{max-width:480px;margin:20px auto 12px}
+.how-to summary{font-size:18px;font-weight:900;cursor:pointer;min-height:28px}
+.how-to ol{padding-left:22px;color:var(--muted);line-height:1.5}
+.how-to li+li{margin-top:9px}
+.how-to p{margin-bottom:0}
+footer nav{display:flex;justify-content:center;gap:22px;margin-top:14px;flex-wrap:wrap}
+footer nav a{color:var(--muted);letter-spacing:0;font-weight:700;padding:6px 0;text-underline-offset:3px}
+.tv-join{display:flex;align-items:center;justify-content:center;gap:24px;margin:12px auto 20px;flex-wrap:wrap}
+.tv-join svg{display:block;width:168px;height:168px;max-width:100%;border-radius:8px;background:white}
+.tv-join strong{font-size:clamp(20px,4vw,36px);color:#fdfbf2;overflow-wrap:anywhere}
+.tv-join p{margin:5px 0}
+.tv .roomcode{font-size:clamp(43px,12vw,100px)}
+.options button{min-width:0;overflow-wrap:anywhere}
+.resulttext,.answer strong{min-width:0}
+.answer.result>strong{white-space:nowrap}
+.answer.result>strong small{font-size:12px;text-transform:none;min-width:0}
+.no-words{margin:0}
+@media(max-width:445px){
+ .options button{font-size:14px;padding:10px 5px}
+ .twists{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .twistcard h3{overflow-wrap:anywhere}
+ .hero-tiles{gap:6px}
+ .hero-tiles span{padding:10px 8px}
+ .roomcode{letter-spacing:6px}
+ .answer{padding:12px;gap:8px}
+ .tv .answers{grid-template-columns:minmax(0,1fr)}
+}

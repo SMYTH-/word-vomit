@@ -31,6 +31,9 @@ test('sabotage: assign required words, auto insert and vote',async()=>{
  assert.equal(g.phase,'write');v=await Promise.all([0,1,2].map(i=>act('state',i)));assert.ok(v.every(x=>x.forced));
  for(let i=0;i<3;i++)g=await act('submit',i,{round:1,words:[(v[i].forced.index+1)%v[i].hand.length]});
  for(let i=0;i<3;i++){const own=(await act('state',i)).answers.find(a=>a.own);assert.ok(own.text.split(' ').includes(v[i].forced.word));}
+ const slots=await Promise.all([0,1,2].map(async i=>(await act('state',i)).answers.find(a=>a.own).id));
+ await act('vote',0,{round:1,target:slots[1]});await act('vote',1,{round:1,target:slots[0]});g=await act('vote',2,{round:1,target:slots[0]});
+ assert.equal(g.phase,'result');assert.deepEqual(g.players.map(p=>p.score),[4,1,0]);assert.equal(g.answers.find(a=>a.name==='Dom').award.total,4);
 });
 test('mystery: secret hidden from spectators, points awarded',async()=>{
  let {act,g,views}=await game('mystery');assert.ok(views.every(v=>v.secret));assert.equal((await act('watch')).secret,undefined);

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://wordvomit.co.uk/sitemap.xml
