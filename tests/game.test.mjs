@@ -108,21 +108,35 @@ test('host skips only the displayed prompt, keeping round, hands, twist and scor
  await act('begin');
  await act('skip',0,{round:1,prompt:g.prompt.text},false);
 });
-test('optional final writer countdown never extends the normal timer', async()=>{
- for(const options of [{timerMode:'last'},{timerMode:'all'}]){
- const {act}=await game('classic','party',[],options);const initial=await act('begin');
- assert.ok(initial.ends-Date.now()>58000);assert.equal(initial.lastCountdown,false);
- let g=await act('submit',0,{round:1,words:[0]});assert.equal(g.ends,initial.ends);
- g=await act('submit',1,{round:1,words:[0]});assert.equal(g.lastCountdown,options.timerMode==='last');
- if(options.timerMode==='last'){
- assert.ok(g.ends-Date.now()<=10000&&g.ends-Date.now()>9000);
- const deadline=g.ends;assert.equal((await act('state',2)).ends,deadline);
- await act('draft',2,{round:1,seq:1,words:[0,-1]});
- const now=Date.now;Date.now=()=>deadline+1;try{g=await act('state',2);assert.equal(g.phase,'vote');assert.ok(g.answers.find(a=>a.own).text.endsWith('.'))}finally{Date.now=now}
- }else{assert.equal(g.ends,initial.ends);g=await act('submit',2,{round:1,words:[0]});assert.equal(g.phase,'vote')}
+test('Last Player mode stays untimed until only one writer remains; timed mode still starts immediately', async()=>{
+ for(const timerMode of ['last','all']){
+  const {act}=await game('classic','party',[],{timerMode});const initial=await act('begin');
+  assert.equal(initial.lastCountdown,false);
+  if(timerMode==='last'){
+   assert.equal(initial.ends,0);
+   const now=Date.now;const future=now()+180000;
+   Date.now=()=>future;
+   try{
+    let g=await act('state');assert.equal(g.phase,'write');assert.equal(g.ends,0);
+    g=await act('submit',0,{round:1,words:[0]});assert.equal(g.ends,0);
+    g=await act('submit',1,{round:1,words:[0]});assert.equal(g.lastCountdown,true);assert.equal(g.ends,future+10000);
+    const deadline=g.ends;assert.equal((await act('state',2)).ends,deadline);
+    await act('draft',2,{round:1,seq:1,words:[0,-1]});
+    Date.now=()=>deadline+1;g=await act('state',2);assert.equal(g.phase,'vote');assert.ok(g.answers.find(a=>a.own).text.endsWith('.'));
+   }finally{Date.now=now}
+  }else{
+   assert.ok(initial.ends-Date.now()>58000);
+   let g=await act('submit',0,{round:1,words:[0]});assert.equal(g.ends,initial.ends);
+   g=await act('submit',1,{round:1,words:[0]});assert.equal(g.lastCountdown,false);assert.equal(g.ends,initial.ends);
+   g=await act('submit',2,{round:1,words:[0]});assert.equal(g.phase,'vote');
+  }
  }
- const {act}=await game('classic','party',[],{timerMode:'last'});const initial=await act('begin');const now=Date.now;
- Date.now=()=>initial.ends-5000;try{await act('submit',0,{round:1,words:[0]});const g=await act('submit',1,{round:1,words:[0]});assert.equal(g.ends,initial.ends);assert.equal(g.lastCountdown,true)}finally{Date.now=now}
+});
+test('Last Player starts after the first duel writer (not the spectators)',async()=>{
+ const {act,views}=await game('classic','duel',[],{timerMode:'last'});const initial=await act('begin');
+ assert.equal(initial.ends,0);
+ const writer=views.findIndex(v=>v.active);const g=await act('submit',writer,{round:1,words:[0]});assert.equal(g.lastCountdown,true);assert.ok(g.ends-Date.now()<=10000&&g.ends-Date.now()>9000);
+ const other=views.findIndex((v,i)=>v.active&&i!==writer);assert.equal((await act('submit',other,{round:1,words:[0]})).phase,'vote');
 });
 test('punctuation is reusable, free, validated, and retained on draft and reveal',async()=>{
  const {act,g}=await game('classic');await act('begin');

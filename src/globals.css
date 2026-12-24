@@ -139,3 +139,5 @@ footer nav a{color:var(--muted);letter-spacing:0;font-weight:700;padding:6px 0;t
 .timer.last-countdown span{font-size:11px;font-weight:900;letter-spacing:.6px}
 @keyframes last-countdown-in{0%{transform:scale(.9)}50%{transform:scale(1.07)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.timer.last-countdown{animation:none}}
+
+.untimed-label{font-size:12px;font-weight:800;letter-spacing:0;text-align:right;color:var(--muted)}
