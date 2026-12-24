@@ -1,1 +1,37 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy | Word Vomit!</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/info.css"></head><body><main><a href="/" class="logo">WV<span>!</span></a><section><h1>Privacy</h1><p>Our privacy policy is coming soon.</p><a href="/">Back to the game</a></section></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Privacy | Word Vomit!</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/info.css">
+</head>
+<body>
+<main>
+  <a href="/" class="logo" aria-label="Word Vomit! home">WV<span>!</span></a>
+  <section>
+    <h1>Privacy</h1>
+    <p class="draft-note">Draft — awaiting review</p>
+    <p>You don't need an account to play Word Vomit! Here's what the web game stores and why.</p>
+
+    <h2>On your device</h2>
+    <p>We save your nickname and any custom prompt pack you use when hosting in your browser's local storage, so you can use them again. They stay there until you clear the site's data or overwrite them.</p>
+    <p>A randomly generated player ID and your current room code are stored in session storage so you can reconnect as the same player. They normally last for the tab's session, including reloads. Exiting a game clears the saved room code. You can clear all of this in your browser's site-data settings.</p>
+
+    <h2>On the game server</h2>
+    <p>To run multiplayer games, our Railway-hosted SQLite database stores room codes, game settings, player IDs, nicknames, custom prompts, dealt tiles, drafts, submitted answers, votes, ratings and scores. This lets players reconnect, share the game and keep everyone in sync. No email address or account is required.</p>
+    <p>Players and anyone viewing the room in TV mode can see nicknames, prompts, submitted answers when revealed, and scores. Voting choices are not publicly attributed to individual voters. Only share your room code with people you want to see the game, and avoid putting personal information in nicknames or prompts.</p>
+    <p>Room data is replaced as rounds progress and scores are carried forward. Rooms expire 24 hours after their last saved game-state change. Expired records are removed by an hourly cleanup (and when the server starts). Exiting a game does not immediately delete its server record.</p>
+
+    <h2>Hosting and tracking</h2>
+    <p>The game communicates with its own server. It does not set cookies or load advertising, analytics or third-party tracking scripts. The join QR code is generated in the browser.</p>
+    <p>Railway, our hosting provider, keeps technical HTTP request logs and runtime logs for seven days under the current configuration. Request metadata can include the IP address, browser user-agent, request path, time and response status. This helps operate and troubleshoot the site. The game does not intentionally log submitted answers, nicknames or votes in its request logs.</p>
+
+    <h2>Questions and deletion</h2>
+    <p>For privacy questions or to ask for game data to be deleted before it expires, use our <a href="/contact.html">Contact page</a>. Contact details are coming soon. Include the room code and nickname so the relevant data can be located; do not share your private player ID. There is not yet an in-game deletion button.</p>
+    <a href="/">Back to the game</a>
+  </section>
+</main>
+</body>
+</html>

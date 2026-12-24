@@ -115,3 +115,18 @@ footer nav a{color:var(--muted);letter-spacing:0;font-weight:700;padding:6px 0;t
  .answer{padding:12px;gap:8px}
  .tv .answers{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Small-phone touch targets and text wrapping; desktop remains unchanged. */
+@media(max-width:445px){
+  .tile{min-height:44px;min-width:44px;max-width:100%;overflow-wrap:anywhere}
+  .quiet,header .quiet{min-height:44px;min-width:44px}
+  .minorlinks .quiet{padding-inline:8px}
+  .how-to summary{min-height:44px;align-content:center}
+  footer nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:64px;padding:8px 4px}
+  footer nav{gap:10px}
+  .prompt h1,.results h1,.bonus b,.resulttext span,.lobby p{overflow-wrap:anywhere}
+  .promptmeta>span{min-width:0;overflow-wrap:anywhere}
+  .tv-join{gap:12px}
+  .tv-join>div{min-width:0}
+  .scoreline .playername{min-width:0}
+}

@@ -1,1 +1,9 @@
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#2f2d38,#191b20 60%);color:#fdfbf2;font-family:Arial,Helvetica,sans-serif}main{max-width:760px;margin:auto;padding:24px 18px}section{background:#272830;border:1px solid #41424a;border-radius:18px;padding:23px;margin-top:24px;box-shadow:0 5px #14151a}h1{margin:0 0 14px;font-size:32px}p{color:#c2bfcc;line-height:1.5}a{color:#bff36a;font-weight:700}.logo{font-size:27px;color:#fdfbf2;text-decoration:none;font-weight:900;letter-spacing:-2px}.logo span{color:#bff36a}
+h2{font-size:21px;line-height:1.25;margin:26px 0 8px}
+.draft-note{display:inline-block;border:1px solid #6e8754;border-radius:7px;padding:6px 10px;margin:0;color:#bff36a;font-size:14px;font-weight:700}
+section{overflow-wrap:anywhere}
+@media(max-width:445px){
+ main{padding:18px 14px}
+ section{padding:17px}
+ .logo,section>a{display:inline-flex;align-items:center;min-height:44px}
+}
