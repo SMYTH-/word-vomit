@@ -4,6 +4,7 @@ COPY package*.json ./
 RUN npm ci
 COPY index.html ./
 COPY src ./src
+COPY shared ./shared
 COPY public ./public
 RUN npm run build
 
@@ -12,5 +13,6 @@ WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app/dist ./dist
 COPY server ./server
+COPY shared ./shared
 EXPOSE 3000
 CMD ["node", "server/index.mjs"]
