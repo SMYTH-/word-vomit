@@ -162,3 +162,44 @@ test('missing sabotage on timeout with no answer gets the penalty, but is not vo
  await act('submit',1,{round:1,words:[views[1].forced.index]});
  const now=Date.now,deadline=g.ends;Date.now=()=>deadline+1;try{g=await act('state');assert.equal(g.answers.length,2);const slots=g.answers;const own=slots.find(a=>a.own).id;const other=slots.find(a=>!a.own).id;await act('vote',0,{round:1,target:other});await act('vote',1,{round:1,target:own});g=await act('vote',2,{round:1,target:own});assert.equal(g.phase,'result');assert.equal(g.players[2].score,-3);assert.equal(g.missed[0].award.penalty,3)}finally{Date.now=now}
 });
+
+test('180-second timer is enforced by server',async()=>{
+ const {act}=await game('classic','party',[],{seconds:180});
+ const g=await act('begin');assert.equal(g.seconds,180);assert.ok(g.ends-Date.now()>178000);
+});
+test('word refresh costs 3, keeps draft and protected words, rejects stale actions, and nets points once',async()=>{
+ for(const twist of ['classic','mystery','sabotage']){
+  const {act}=await game(twist,'party',[],{seconds:180});
+  let g=await act('begin');
+  if(twist==='sabotage'){const v=await Promise.all([0,1,2].map(i=>act('state',i)));for(let i=0;i<3;i++)g=await act('sabotage',i,{round:1,index:v[i].sabotage.options[0].index});}
+  const old=await act('state');const chosen=[0,-1,1];const special=old.secret?.index??old.forced?.index;
+  const protect=new Set([0,1,special]);
+  g=await act('refresh',0,{round:1,handRevision:0,seq:2,words:chosen});
+  assert.equal(g.handRevision,1);assert.equal(g.spent,3);assert.equal(g.players[0].score,-3);assert.deepEqual(g.draft,chosen);
+  assert.equal(g.hand.length,75);assert.equal(new Set(g.hand).size,75);
+  for(let i=0;i<75;i++){if(protect.has(i))assert.equal(g.hand[i],old.hand[i]);else assert.ok(!old.hand.includes(g.hand[i]));}
+  await act('refresh',0,{round:1,handRevision:0,seq:3,words:chosen},false);
+  await act('submit',0,{round:1,handRevision:0,words:[0]},false);
+  await act('draft',0,{round:1,handRevision:0,seq:99,words:[5]});
+  assert.deepEqual((await act('state')).draft,chosen);
+  g=await act('refresh',0,{round:1,handRevision:1,seq:3,words:chosen});
+  assert.equal(g.players[0].score,-6);assert.equal(g.spent,6);
+  const words=special!==undefined&&!chosen.includes(special)?[...chosen,special]:chosen;
+  await act('submit',0,{round:1,handRevision:2,words});
+  assert.equal((await act('watch')).players[0].ready,true);
+  await act('refresh',0,{round:1,handRevision:2,seq:4,words:chosen},false);
+  for(let i=1;i<3;i++)await act('submit',i,{round:1,words:[0]});
+  const views=await Promise.all([0,1,2].map(i=>act('state',i)));const ids=views.map(v=>v.answers.find(a=>a.own).id);
+  await act('vote',0,{round:1,target:ids[1]});await act('vote',1,{round:1,target:ids[0]});g=await act('vote',2,{round:1,target:ids[0]});
+  const award=g.answers.find(a=>a.name==='Dom').award;
+  assert.equal(award.spent,6);assert.equal(award.total,twist==='mystery'?0:-2);assert.equal(g.players[0].score,award.total);
+  g=await act('next');assert.equal(g.spent,0);assert.equal(g.handRevision,0);
+ }
+});
+test('refresh spending is recorded even if a player does not submit an answer',async()=>{
+ const {act}=await game('classic');let g=await act('begin');
+ g=await act('refresh',0,{round:1,handRevision:0,seq:1,words:[]});
+ await act('submit',1,{round:1,words:[0]});await act('submit',2,{round:1,words:[0]});
+ const now=Date.now,deadline=g.ends;Date.now=()=>deadline+1;
+ try{g=await act('state');const ids=g.answers.map(a=>a.id);await act('vote',0,{round:1,target:ids[0]});const v1=await act('state',1);await act('vote',1,{round:1,target:v1.answers.find(a=>!a.own).id});const v2=await act('state',2);g=await act('vote',2,{round:1,target:v2.answers.find(a=>!a.own).id});assert.equal(g.missed[0].award.spent,3);assert.equal(g.players[0].score,-3)}finally{Date.now=now}
+});

@@ -141,3 +141,23 @@ footer nav a{color:var(--muted);letter-spacing:0;font-weight:700;padding:6px 0;t
 @media(prefers-reduced-motion:reduce){.timer.last-countdown{animation:none}}
 
 .untimed-label{font-size:12px;font-weight:800;letter-spacing:0;text-align:right;color:var(--muted)}
+/* Writing status, point refresh and touch-friendly drag and drop. */
+.lock-status{padding-block:12px}
+.lock-status .sectionhead{margin-bottom:8px}
+.lock-status h2{font-size:16px}
+.lock-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px}
+.lock-player{display:flex;align-items:center;gap:8px;min-width:0;padding:7px;border-radius:8px;background:#191a20;font-size:13px;font-weight:700}
+.lock-player>span:last-child{min-width:0;overflow-wrap:anywhere}
+.lock-player small{display:block;color:var(--muted);font-size:11px;font-weight:500}
+.lock-icon{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:#464650;flex:none}
+.locked .lock-icon{background:#bff36a;color:#202819}
+.locked small{color:#c5f178}
+.refresh-bank{margin-bottom:12px}
+.refresh-bank .secondary{font-size:15px;margin:0 0 6px;min-height:44px;padding:8px}
+.drag-hint{margin:8px 0 0;font-size:12px}
+.tile[aria-roledescription="draggable"]{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tile.dragging{opacity:.25}
+.dragged-preview{cursor:grabbing;pointer-events:none;transform:rotate(-3deg);box-shadow:0 6px 16px #0008}
+.drop-over{outline:2px solid #bff36a;outline-offset:2px}
+.tile.drop-target{outline:3px solid #ffc0d4;outline-offset:2px}
+@media(max-width:445px){.lock-players{grid-template-columns:repeat(2,minmax(0,1fr))}}
