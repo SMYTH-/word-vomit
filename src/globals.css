@@ -161,3 +161,6 @@ footer nav a{color:var(--muted);letter-spacing:0;font-weight:700;padding:6px 0;t
 .drop-over{outline:2px solid #bff36a;outline-offset:2px}
 .tile.drop-target{outline:3px solid #ffc0d4;outline-offset:2px}
 @media(max-width:445px){.lock-players{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.info-link,.feedback-link{color:#bff36a;font-weight:700;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
+.feedback-link{margin:8px auto 0;justify-content:center}
+.ad-opportunity{margin:16px 0}.ad-opportunity h2{margin:0 0 8px}.ad-opportunity .secondary{width:100%;min-height:48px}

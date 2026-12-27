@@ -1,0 +1,16 @@
+# Word Vomit!
+
+> A free, browser-based multiplayer word-tile comedy party game for 2–12 players. No account or app is required.
+
+Players join a room using a code or invite link and arrange up to ten word tiles into a funny answer to a prompt. The game includes Straight Face, Sabotage and Secret Word rounds, group voting, a two-player rating format, and TV mode for a shared screen. It features cheeky British humour and innuendo; it is not designed for young children.
+
+## Game and documentation
+
+- [Play Word Vomit!](https://wordvomit.co.uk/): Host or join a room, open TV mode or try a solo practice round.
+- [How to play](https://wordvomit.co.uk/how-to-play): Formats, timers, scoring, word tiles and custom prompts.
+- [About](https://wordvomit.co.uk/about.html): What the game is and who it is for.
+- [FAQ](https://wordvomit.co.uk/faq.html): Joining, devices, suitability and other common questions.
+- [Privacy (draft)](https://wordvomit.co.uk/privacy.html): Browser and server storage, feedback and planned advertising.
+- [Contact](https://wordvomit.co.uk/contact.html): Questions and feedback.
+
+The public pages describe the game. Private room state is not included in this file.

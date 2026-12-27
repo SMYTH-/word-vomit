@@ -5,6 +5,8 @@ import {gzipSync} from 'node:zlib';
 import {POST} from './game.ts';
 const port=Number(process.env.PORT || 3000);
 const root=resolve('dist');
+const adsEnabled=process.env.ADS_ENABLED==='true';
+const adsMode=process.env.ADS_TEST_MODE==='mock'?'mock':process.env.ADS_TEST_MODE==='google'?'google':'live';
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8'};
 const acceptsGzip=(header='')=>{
   const encodings=new Map(header.toLowerCase().split(',').map(entry=>{const [name,...params]=entry.trim().split(';');const q=params.find(p=>p.trim().startsWith('q='));return [name,q?Number(q.trim().slice(2)):1]}));
@@ -23,10 +25,16 @@ const server=createServer(async(req,res)=>{
       res.writeHead(reply.status,Object.fromEntries(reply.headers));return res.end(Buffer.from(await reply.arrayBuffer()));
     }
     if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);return res.end('Method not allowed')}
-    const path=resolve(root,'.'+decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname));
+    const requested=url.pathname==='/'?'/index.html':url.pathname==='/how-to-play'?'/how-to-play.html':url.pathname==='/llm.txt'?'/llms.txt':url.pathname;
+    const path=resolve(root,'.'+decodeURIComponent(requested));
     if(!path.startsWith(root+sep)){res.writeHead(403);return res.end('Forbidden')}
     let body=await readFile(path);
     const type=mime[extname(path)]||'application/octet-stream';
+    // Runtime flag avoids a rebuild and applies equally to the React app and public pages.
+    if(adsEnabled&&extname(path)==='.html'&&url.searchParams.get('screen')!=='tv'){
+      body=Buffer.from(body.toString().replace('</head>',
+        '<link rel="stylesheet" href="/ads.css"><script src="/ads-runtime.js" data-mode="'+adsMode+'"></script></head>'));
+    }
     const headers={'Content-Type':type,'Cache-Control':url.pathname.startsWith('/assets/')?'public, max-age=31536000, immutable':'no-cache'};
     if(/^(text\/|application\/xml|image\/svg\+xml)/.test(type)){
       headers.Vary='Accept-Encoding';
