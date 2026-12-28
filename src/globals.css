@@ -215,3 +215,6 @@ footer nav a{color:var(--muted);letter-spacing:0;font-weight:700;padding:6px 0;t
  .dock-players{gap:5px}
  .dock-player{width:28px;height:28px}
 }
+.practice-options{text-align:left;margin:12px 0 18px}
+.practice-options .hint{margin:0 0 12px;text-align:center}
+.practice-options label{margin-top:14px}

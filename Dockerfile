@@ -5,6 +5,7 @@ RUN npm ci
 COPY index.html ./
 COPY src ./src
 COPY shared ./shared
+COPY server/prompts.ts ./server/prompts.ts
 COPY public ./public
 RUN npm run build
 
