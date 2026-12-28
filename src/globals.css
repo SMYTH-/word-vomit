@@ -164,3 +164,54 @@ footer nav a{color:var(--muted);letter-spacing:0;font-weight:700;padding:6px 0;t
 .info-link,.feedback-link{color:#bff36a;font-weight:700;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
 .feedback-link{margin:8px auto 0;justify-content:center}
 .ad-opportunity{margin:16px 0}.ad-opportunity h2{margin:0 0 8px}.ad-opportunity .secondary{width:100%;min-height:48px}
+
+/* Mobile writing: keep the players visible without pushing the word bank down. */
+.mobile-lock-dock,.mobile-bank-jump,.mobile-answer-jump{display:none}
+.composer-actions{display:contents}
+@media(max-width:700px){
+ .app.has-lock-dock{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+ .app.has-lock-dock .lock-status{display:none}
+ .mobile-lock-dock{display:block;position:fixed;z-index:40;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:680px;margin-inline:auto;border:1px solid #555660;background:#272830;border-radius:15px;box-shadow:0 5px 20px #0009;color:#fdfbf2}
+ .mobile-lock-dock>summary{display:flex;flex-direction:column;gap:8px;padding:10px 12px;list-style:none;cursor:pointer;min-height:44px}
+ .mobile-lock-dock>summary::-webkit-details-marker{display:none}
+ .mobile-lock-dock>summary:focus-visible{outline:3px solid #bff36a;outline-offset:2px;border-radius:14px}
+ .dock-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:900}
+ .dock-expand{color:var(--muted);font-size:12px;font-weight:700}
+ .dock-expand>span{display:inline-block;font-size:17px;line-height:10px}
+ .mobile-lock-dock[open] .dock-expand>span{transform:rotate(180deg)}
+ .dock-players{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+ .dock-player{position:relative;display:grid;place-items:center;width:30px;height:30px;flex:none;border:1px solid #65636d;border-radius:50%;background:#191a20;color:#e2dfe7;font-size:13px;font-weight:900}
+ .dock-player.locked{background:#bff36a;border-color:#bff36a;color:#202819}
+ .dock-player.is-me{outline:1px solid #fdfbf2;outline-offset:1px}
+ .dock-indicator{position:absolute;right:-3px;bottom:-2px;display:grid;place-items:center;width:14px;height:14px;border:1px solid #272830;border-radius:50%;background:#50515b;color:#fff;font-size:10px;line-height:1}
+ .dock-player.locked .dock-indicator{background:#202819;color:#bff36a}
+ .dock-detail{padding:0 12px 12px;max-height:min(38vh,230px);overflow:auto}
+ .writing-screen header{min-height:54px;padding:4px 0}
+ .writing-screen .game{padding-top:10px}
+ .writing-screen .prompt{padding:12px;margin:10px 0 14px}
+ .writing-screen .prompt h1{font-size:clamp(21px,5.8vw,32px);line-height:1.14;letter-spacing:-.5px;margin:9px 0 3px}
+ .writing-screen .roundbar .timer{padding:5px 9px}
+ .writing-screen .composer,.writing-screen .bank{padding:12px;margin:9px 0;scroll-margin-top:8px}
+ .writing-screen .sectionhead{margin-bottom:8px;gap:6px}
+ .writing-screen .sectionhead h2{font-size:20px}
+ .writing-screen .bonus{padding:8px;margin-bottom:8px;font-size:12px}
+ .writing-screen .answertray{min-height:62px;padding:7px;gap:6px}
+ .writing-screen .answertray>.hint{font-size:13px}
+ .writing-screen .punctuation-bar{margin-bottom:8px;gap:5px}
+ .writing-screen .drag-hint{display:none}
+ .writing-screen .mobile-bank-jump,.writing-screen .mobile-answer-jump{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:#bff36a;font-size:13px;font-weight:800;padding:4px 6px}
+ .writing-screen .mobile-bank-jump{margin-left:auto;white-space:nowrap}.writing-screen .composer .sectionhead>.hint{font-size:12px;white-space:nowrap}
+ .writing-screen .mobile-answer-jump{margin-left:auto;white-space:nowrap}
+ .writing-screen .composer-actions{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 10px;margin-top:8px}
+ .writing-screen .composer-actions .minorlinks{grid-column:1;grid-row:2;gap:4px;margin:0}
+ .writing-screen .composer-actions .quiet{min-height:44px;padding-inline:5px;font-size:13px}
+ .writing-screen .composer-actions>.hint{grid-column:1/-1;grid-row:1;margin:0;font-size:12px}
+ .writing-screen .composer-actions .primary{grid-column:2;grid-row:2;margin:0;min-height:48px;font-size:15px;padding:8px}
+ .writing-screen .refresh-bank{margin-bottom:8px}
+ .writing-screen .refresh-bank .secondary{margin-bottom:4px}
+ .writing-screen .wordsearch{margin-bottom:10px}
+}
+@media(max-width:380px){
+ .dock-players{gap:5px}
+ .dock-player{width:28px;height:28px}
+}
