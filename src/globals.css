@@ -166,26 +166,36 @@ footer nav a{color:var(--muted);letter-spacing:0;font-weight:700;padding:6px 0;t
 .ad-opportunity{margin:16px 0}.ad-opportunity h2{margin:0 0 8px}.ad-opportunity .secondary{width:100%;min-height:48px}
 
 /* Mobile writing: keep the players visible without pushing the word bank down. */
+.app-scroll{display:contents}
 .mobile-lock-dock,.mobile-bank-jump,.mobile-answer-jump{display:none}
 .composer-actions{display:contents}
 @media(max-width:700px){
- .app.has-lock-dock{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+ /* A real bottom bar, outside the scrolling game area: no tiles underneath it. */
+ html:has(.app.has-lock-dock),body:has(.app.has-lock-dock){overflow:hidden;min-height:0}
+ .app.has-lock-dock{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;padding:0;overflow:hidden}
+ .app.has-lock-dock>.app-scroll{display:block;flex:1;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;padding:0 max(14px,env(safe-area-inset-right,0px)) 8px max(14px,env(safe-area-inset-left,0px))}
  .app.has-lock-dock .lock-status{display:none}
- .mobile-lock-dock{display:block;position:fixed;z-index:40;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:680px;margin-inline:auto;border:1px solid #555660;background:#272830;border-radius:15px;box-shadow:0 5px 20px #0009;color:#fdfbf2}
- .mobile-lock-dock>summary{display:flex;flex-direction:column;gap:8px;padding:10px 12px;list-style:none;cursor:pointer;min-height:44px}
+ .mobile-lock-dock{display:block;flex:none;background:#202127;color:#fdfbf2;border-top:1px solid #41424a;padding:0 max(14px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(14px,env(safe-area-inset-left,0px))}
+ .mobile-lock-dock>summary{display:flex;align-items:center;gap:10px;padding:7px 0;list-style:none;cursor:pointer;min-height:44px}
  .mobile-lock-dock>summary::-webkit-details-marker{display:none}
- .mobile-lock-dock>summary:focus-visible{outline:3px solid #bff36a;outline-offset:2px;border-radius:14px}
- .dock-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:900}
- .dock-expand{color:var(--muted);font-size:12px;font-weight:700}
- .dock-expand>span{display:inline-block;font-size:17px;line-height:10px}
+ .mobile-lock-dock>summary:focus-visible{outline:2px solid #bff36a;outline-offset:-2px;border-radius:4px}
+ .dock-heading{font-size:12px;font-weight:800;white-space:nowrap;color:#dedbe5}
+ .dock-expand{display:grid;place-items:center;color:var(--muted);flex:none;width:18px;font-size:20px;line-height:1}
+ .dock-expand>span{display:inline-block}
  .mobile-lock-dock[open] .dock-expand>span{transform:rotate(180deg)}
- .dock-players{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
- .dock-player{position:relative;display:grid;place-items:center;width:30px;height:30px;flex:none;border:1px solid #65636d;border-radius:50%;background:#191a20;color:#e2dfe7;font-size:13px;font-weight:900}
+ .dock-players{display:flex;flex:1;min-width:0;flex-wrap:wrap;justify-content:flex-end;gap:4px;align-items:center}
+ .dock-player{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:25px;min-width:30px;flex:none;padding:0 5px;border:1px solid #555660;border-radius:6px;background:#2d2e35;color:#d8d5df;font-size:12px;font-weight:900;line-height:1}
  .dock-player.locked{background:#bff36a;border-color:#bff36a;color:#202819}
- .dock-player.is-me{outline:1px solid #fdfbf2;outline-offset:1px}
- .dock-indicator{position:absolute;right:-3px;bottom:-2px;display:grid;place-items:center;width:14px;height:14px;border:1px solid #272830;border-radius:50%;background:#50515b;color:#fff;font-size:10px;line-height:1}
- .dock-player.locked .dock-indicator{background:#202819;color:#bff36a}
- .dock-detail{padding:0 12px 12px;max-height:min(38vh,230px);overflow:auto}
+ .dock-player.is-me{border-color:#fdfbf2}
+ .dock-indicator{font-size:10px;line-height:1;opacity:.8}
+ .dock-player.locked .dock-indicator{opacity:1}
+ .dock-detail{padding:0 0 10px;max-height:min(38vh,230px);overflow:auto}
+ @media(max-width:480px){
+  .mobile-lock-dock[data-crowded]>summary{display:grid;grid-template-columns:1fr auto;gap:4px 8px}
+  .mobile-lock-dock[data-crowded] .dock-players{grid-column:1/-1;grid-row:2;justify-content:flex-start;gap:3px}
+  .mobile-lock-dock[data-crowded] .dock-expand{grid-row:1;grid-column:2}
+  .mobile-lock-dock[data-crowded] .dock-player{min-width:24px;padding:0 3px;gap:2px;height:24px;font-size:11px}
+ }
  .writing-screen header{min-height:54px;padding:4px 0}
  .writing-screen .game{padding-top:10px}
  .writing-screen .prompt{padding:12px;margin:10px 0 14px}
@@ -210,10 +220,6 @@ footer nav a{color:var(--muted);letter-spacing:0;font-weight:700;padding:6px 0;t
  .writing-screen .refresh-bank{margin-bottom:8px}
  .writing-screen .refresh-bank .secondary{margin-bottom:4px}
  .writing-screen .wordsearch{margin-bottom:10px}
-}
-@media(max-width:380px){
- .dock-players{gap:5px}
- .dock-player{width:28px;height:28px}
 }
 .practice-options{text-align:left;margin:12px 0 18px}
 .practice-options .hint{margin:0 0 12px;text-align:center}
