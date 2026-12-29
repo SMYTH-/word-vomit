@@ -25,7 +25,7 @@ const server=createServer(async(req,res)=>{
       res.writeHead(reply.status,Object.fromEntries(reply.headers));return res.end(Buffer.from(await reply.arrayBuffer()));
     }
     if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);return res.end('Method not allowed')}
-    const requested=url.pathname==='/'?'/index.html':url.pathname==='/how-to-play'?'/how-to-play.html':url.pathname==='/llm.txt'?'/llms.txt':url.pathname;
+    const requested=url.pathname==='/'?'/index.html':url.pathname==='/how-to-play'?'/how-to-play.html':url.pathname==='/faq'?'/faq.html':url.pathname==='/llm.txt'?'/llms.txt':url.pathname;
     const path=resolve(root,'.'+decodeURIComponent(requested));
     if(!path.startsWith(root+sep)){res.writeHead(403);return res.end('Forbidden')}
     let body=await readFile(path);

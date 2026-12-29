@@ -69,7 +69,7 @@ test('built server public routes and disabled/enabled HTML injection',async()=>{
   const child=spawn(process.execPath,['server/index.mjs'],{env:{...process.env,PORT:String(port),DATA_DIR:dir,ADS_ENABLED:enabled,ADS_TEST_MODE:'mock'},stdio:['ignore','pipe','pipe']});
   try{
    await new Promise((resolve,reject)=>{child.stdout.once('data',resolve);child.once('error',reject);child.once('exit',code=>reject(new Error('server exited '+code)))});
-   for(const route of ['/','/how-to-play','/how-to-play.html','/about.html','/faq.html','/contact.html','/privacy.html']){
+   for(const route of ['/','/how-to-play','/how-to-play.html','/about.html','/faq','/faq.html','/contact.html','/privacy.html']){
      const res=await fetch('http://127.0.0.1:'+port+route);assert.equal(res.status,200,route);const html=await res.text();
      assert.equal(html.includes('src="/ads-runtime.js"'),enabled==='true',route);
      assert.equal(html.includes('pagead2.googlesyndication.com'),false);
