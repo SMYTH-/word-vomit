@@ -10,7 +10,7 @@ Players join a room using a code or invite link and arrange up to ten word tiles
 - [How to play](https://wordvomit.co.uk/how-to-play): Formats, timers, scoring, word tiles and custom prompts.
 - [About](https://wordvomit.co.uk/about.html): What the game is and who it is for.
 - [FAQ](https://wordvomit.co.uk/faq.html): Joining, devices, suitability and other common questions.
-- [Privacy (draft)](https://wordvomit.co.uk/privacy.html): Browser and server storage, feedback and planned advertising.
+- [Privacy](https://wordvomit.co.uk/privacy.html): Browser and game storage, optional analytics, feedback and privacy choices.
 - [Contact](https://wordvomit.co.uk/contact.html): Questions and feedback.
 
 The public pages describe the game. Private room state is not included in this file.

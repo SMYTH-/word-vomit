@@ -42,6 +42,8 @@ const server=createServer(async(req,res)=>{
         '<link rel="stylesheet" href="/ads.css"><script src="/ads-runtime.js" data-mode="'+adsMode+'"></script></head>'));
     }
     const headers={'Content-Type':type,'Cache-Control':url.pathname.startsWith('/assets/')?'public, max-age=31536000, immutable':'no-cache'};
+    // Individual invite and TV URLs are not search landing pages. Allow crawling so bots can read noindex.
+    if(extname(path)==='.html'&&(url.searchParams.has('room')||url.searchParams.has('screen')))headers['X-Robots-Tag']='noindex';
     if(/^(text\/|application\/xml|image\/svg\+xml)/.test(type)){
       headers.Vary='Accept-Encoding';
       if(acceptsGzip(req.headers['accept-encoding'])){body=gzipSync(body);headers['Content-Encoding']='gzip'}
