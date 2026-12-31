@@ -60,9 +60,9 @@ try {
   const row=await db.prepare('SELECT state,version,updated FROM rooms WHERE code=?').bind(code).first<{state:string;version:number;updated:number}>();
   if(!row||Date.now()-row.updated>86400000)return fail('Room not found. Check the code.',404);
   const r=JSON.parse(row.state) as Room;if(r.rules!==3)return fail('This room belongs to the earlier version. Create a new room.',409);
-  let changed=advance(r);const member=r.players.find(p=>p.id===id);const host=id===r.host;
+  let changed=advance(r);let joined=false;const member=r.players.find(p=>p.id===id);const host=id===r.host;
   if(watch){/* TV mode has no write access. */}
-  else if(action==='join'&&!member){if(!name)return fail('Enter your nickname.');if(r.phase!=='lobby')return fail('This game has already started.');if(r.players.length>=(r.format==='pair'?2:12))return fail('This room is full.');r.players.push({id,publicId:crypto.randomUUID(),name,score:0,duels:0});changed=true;}
+  else if(action==='join'&&!member){if(!name)return fail('Enter your nickname.');if(r.phase!=='lobby')return fail('This game has already started.');if(r.players.length>=(r.format==='pair'?2:12))return fail('This room is full.');r.players.push({id,publicId:crypto.randomUUID(),name,score:0,duels:0});changed=true;joined=true;}
   else if(!member)return fail('Join this room first.',403)
   else if(action==='start'){if(!host||r.phase!=='lobby')return fail('Only the host can start.');if(r.players.length<(r.format==='pair'?2:3))return fail(r.format==='pair'?'You need 2 players.':'You need at least 3 players.');roundStart(r);changed=true}
   else if(action==='begin'){if(!host||r.phase!=='prompt')return fail('Only the host can start the timer.');if(r.twist==='sabotage'){r.phase='sabotage';r.ends=Date.now()+20000}else startWrite(r);changed=true}
@@ -87,7 +87,7 @@ try {
   else if(!['join','state'].includes(action))return fail('Unknown action.');
   changed=advance(r)||changed;
   if(!changed)return json(view(r,id,code,row.version,watch));
-  const result=await db.prepare('UPDATE rooms SET state=?,version=version+1,updated=? WHERE code=? AND version=?').bind(JSON.stringify(r),Date.now(),code,row.version).run();if(result.meta.changes)return json(view(r,id,code,row.version+1,watch))
+  const result=await db.prepare('UPDATE rooms SET state=?,version=version+1,updated=? WHERE code=? AND version=?').bind(JSON.stringify(r),Date.now(),code,row.version).run();if(result.meta.changes)return json({...view(r,id,code,row.version+1,watch),...(joined?{joined:true}:{})})
  }
  return fail('Room is busy. Try again.',409)
 } catch(e){console.error(e);return fail('Something went wrong. Try again.',500)}

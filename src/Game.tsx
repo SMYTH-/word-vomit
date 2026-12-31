@@ -3,11 +3,13 @@ import {answerText, tileText, punctuation, punctuationName, wordCount, punctuati
 import React,{useState,useEffect,useRef} from 'react';
 import {flushSync} from 'react-dom';
 import {eligibleResults,isBreakTransition} from '../shared/ad-break';
+import {completionEvents,actionEvents,type AnalyticsEvent} from '../shared/analytics';
 import {TileDrag,DragTile,DropArea} from './TileDrag';
 import {WritingStatus} from './WritingStatus';
 import {newPractice,practicePrompt,practiceTwists,startPractice,choosePracticeSabotage,refreshPractice,submitPractice,tickPractice,votePractice} from '../shared/practice';
 type Game=any;
 type AdsRuntime={canBreak:()=>boolean;subscribe:(fn:()=>void)=>()=>void;requestBreak:(done:()=>void)=>void};
+const track=(event:AnalyticsEvent)=>{try{(window as Window & {WVAnalytics?:{track:(event:AnalyticsEvent)=>void}}).WVAnalytics?.track(event)}catch{}};
 const adRuntime=()=> (window as Window & {WVAds?:AdsRuntime}).WVAds;
 const feedbackLink=(room?:string)=>'mailto:hello@wordvomit.co.uk?subject='+encodeURIComponent('Word Vomit! feedback'+(room&&room!=='DEMO'?' — room '+room:''));
 
@@ -29,6 +31,7 @@ export default function Game(){
  function update(next:Game){
   const prev=current.current;
   if(prev?.code===next.code&&typeof next.version==='number'&&next.version<prev.version)return;
+  for(const event of completionEvents(prev,next))track(event);
   current.current=next;
   const ads=adRuntime(),key=prev?.code+':'+prev?.round;
   // Only offer a break at the actual result -> next prompt transition, for a
@@ -46,7 +49,7 @@ export default function Game(){
  const last=sessionStorage.getItem('wv-room-v3');if(last&&!c)fetch('/api/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'state',id:pid,code:last})}).then(r=>r.json()).then(x=>{if(!x.error)update(x)}).catch(()=>{});const t=setInterval(()=>setClock(Date.now()),250);return()=>{inviteCheck.current=false;clearInterval(t)}},[]);
  useEffect(()=>{setTiles(g?.draft||[]);setFilter('');setError('')},[g?.code,g?.round]);
  useEffect(()=>{if(!g||demo||!id)return;let cancelled=false;const t=setInterval(async()=>{if(pending.current)return;try{const room=current.current;if(!room)return;const x=await fetch('/api/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:room.watch?'watch':'state',id,code:room.code})}).then(r=>r.json());if(!cancelled&&!pending.current&&current.current?.code===x.code&&!x.error)update(x)}catch{}},900);return()=>{cancelled=true;clearInterval(t)}},[g?.code,id,demo]);
- async function act(action:string,extra:any={}){if(pending.current)return;pending.current=true;setBusy(true);setError('');try{const x=await api(action,{format,total,seconds,timerMode,custom:custom.split('\n'),round:g?.round,...extra});if(x.error){setError(x.error);return}update(x);if(action==='refresh'){setFilter('');setTiles(x.draft||[])}if(!x.watch){sessionStorage.setItem('wv-room-v3',x.code);localStorage.setItem('wv-name',x.players.find((p:any)=>p.id===x.me)?.name||name);if(action==='create')localStorage.setItem('wv-custom-prompts',custom)}}catch{setError('Could not connect. Please try again.')}finally{pending.current=false;setBusy(false)}}
+ async function act(action:string,extra:any={}){if(pending.current)return;pending.current=true;setBusy(true);setError('');try{const x=await api(action,{format,total,seconds,timerMode,custom:custom.split('\n'),round:g?.round,...extra});if(x.error){setError(x.error);return}update(x);for(const event of actionEvents(action,x))track(event);if(action==='refresh'){setFilter('');setTiles(x.draft||[])}if(!x.watch){sessionStorage.setItem('wv-room-v3',x.code);localStorage.setItem('wv-name',x.players.find((p:any)=>p.id===x.me)?.name||name);if(action==='create')localStorage.setItem('wv-custom-prompts',custom)}}catch{setError('Could not connect. Please try again.')}finally{pending.current=false;setBusy(false)}}
  function home(){inviteCheck.current=false;setName(localStorage.getItem('wv-name')||'');setMode('home');setError('');history.replaceState({},'',location.pathname)}
  function leave(){if(draftTimer.current)clearTimeout(draftTimer.current);sessionStorage.removeItem('wv-room-v3');current.current=null;setGame(null);setDemo(false);setMode('home');setTiles([]);setError('');history.replaceState({},'',location.pathname)}
  function changeTiles(next:number[]){if(pending.current)return;setTiles(next);if(demo||g?.phase!=='write'||g.submitted)return;if(draftTimer.current)clearTimeout(draftTimer.current);const mark=seq.current=Math.max(Date.now(),seq.current+1);draftTimer.current=setTimeout(()=>api('draft',{words:next,round:g.round,seq:mark,handRevision:g.handRevision??0}).catch(()=>{}),80)}
@@ -74,7 +77,7 @@ export default function Game(){
   }
  }
  async function copy(kind:string){const link=location.origin+'/?room='+g.code+(kind==='tv'?'&screen=tv':'');try{await copyText(link);setCopied(kind);setTimeout(()=>setCopied(''),1800)}catch{setError('Could not copy. Share the room code instead.')}}
- function practice(){setDemo(true);setTiles([]);setFilter('');update(newPractice(demo&&g?practiceTwists[(practiceTwists.indexOf(g.twist)+1)%practiceTwists.length]:'mystery',demo&&g?g.timerMode:'all',demo&&g?g.seconds:60,g?.prompt?.text))}
+ function practice(){track('practice_started');setDemo(true);setTiles([]);setFilter('');update(newPractice(demo&&g?practiceTwists[(practiceTwists.indexOf(g.twist)+1)%practiceTwists.length]:'mystery',demo&&g?g.timerMode:'all',demo&&g?g.seconds:60,g?.prompt?.text))}
  function selectPracticeTwist(twist:any){const next=newPractice(twist,g.timerMode,g.seconds,g.prompt.text);update({...next,prompt:g.prompt})}
  function begin(){if(!demo)act('begin');else update(startPractice(g,Date.now()))}
  function submit(){if(!demo){if(draftTimer.current)clearTimeout(draftTimer.current);act('submit',{words:tiles,handRevision:g.handRevision??0});return}update(submitPractice(g,tiles,Date.now()))}

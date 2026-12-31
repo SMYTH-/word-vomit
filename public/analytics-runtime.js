@@ -49,6 +49,14 @@
     script.referrerPolicy = 'no-referrer';
     document.head.append(script);
   }
+  // Fixed event names only. Never accept arbitrary parameters or game state.
+  const events = new Set(['game_hosted','game_joined','game_started','round_completed','game_completed','practice_started','play_again']);
+  window.WVAnalytics = {
+    track(event) {
+      if (!loaded || readChoice() !== 'yes' || !allowedPage() || window[disableKey] || !events.has(event)) return;
+      window.gtag('event', event, {send_to:measurement});
+    }
+  };
   function clearCookies() {
     for (const part of document.cookie.split(';')) {
       const name = part.split('=')[0].trim();
@@ -79,7 +87,7 @@
     const panel = document.createElement('aside');
     panel.id = 'wv-analytics-notice';
     panel.setAttribute('aria-label','Optional analytics');
-    panel.innerHTML = '<div><strong>Help improve Word Vomit!</strong><p>Optional analytics tell us how the site is used. Allow or decline — the game works either way. <a href="/privacy.html#analytics">Privacy information</a></p></div><div class="wv-analytics-actions"><button type="button" data-choice="no">Decline</button><button type="button" data-choice="yes">Allow analytics</button></div>';
+    panel.innerHTML = '<div><strong>Help improve Word Vomit!</strong><p>Optional analytics tell us how the site is used. Allow or decline. The game works either way. <a href="/privacy.html#analytics">Privacy information</a></p></div><div class="wv-analytics-actions"><button type="button" data-choice="no">Decline</button><button type="button" data-choice="yes">Allow analytics</button></div>';
     panel.addEventListener('click', e => {
       const button = e.target.closest('button[data-choice]');
       if (button) choose(button.dataset.choice);

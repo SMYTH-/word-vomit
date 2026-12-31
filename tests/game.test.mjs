@@ -203,3 +203,12 @@ test('refresh spending is recorded even if a player does not submit an answer',a
  const now=Date.now,deadline=g.ends;Date.now=()=>deadline+1;
  try{g=await act('state');const ids=g.answers.map(a=>a.id);await act('vote',0,{round:1,target:ids[0]});const v1=await act('state',1);await act('vote',1,{round:1,target:v1.answers.find(a=>!a.own).id});const v2=await act('state',2);g=await act('vote',2,{round:1,target:v2.answers.find(a=>!a.own).id});assert.equal(g.missed[0].award.spent,3);assert.equal(g.players[0].score,-3)}finally{Date.now=now}
 });
+
+test('new join marker is only returned for a newly added player',async()=>{
+ const ids=[crypto.randomUUID(),crypto.randomUUID()];let code='';
+ async function act(action,i,extra={}){const r=await POST(new Request('http://localhost/api/game',{method:'POST',body:JSON.stringify({action,id:ids[i],name:['Host','Guest'][i],code,...extra})}));assert.equal(r.status,200);return r.json()}
+ const host=await act('create',0,{format:'pair'});code=host.code;
+ assert.equal((await act('join',1)).joined,true);
+ assert.equal((await act('join',1)).joined,undefined);
+ assert.equal((await act('state',1)).joined,undefined);
+});

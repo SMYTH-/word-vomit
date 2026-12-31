@@ -39,3 +39,34 @@ test('room and TV URLs/referrers, expired choices and withdrawal are excluded',(
  assert.equal(run({choice:'yes',age:181*86400000}).requests.length,0);
  const r=run({choice:'yes'});r.storage['wv-analytics-consent-v1']=JSON.stringify({choice:'no',at:Date.now()});r.events.storage({key:'wv-analytics-consent-v1'});assert.equal(r.reloads(),1);assert.equal(r.window['ga-disable-G-KX6B40CHY8'],true);
 });
+
+import {actionEvents,completionEvents} from '../shared/analytics.ts';
+test('only successful actions and new joins generate named gameplay events',()=>{
+ const lobby={code:'ABCDE',isHost:true,phase:'lobby'};
+ assert.deepEqual(actionEvents('create',lobby),['game_hosted']);
+ assert.deepEqual(actionEvents('join',{...lobby,isHost:false,joined:true}),['game_joined']);
+ assert.deepEqual(actionEvents('join',{...lobby,isHost:false}),[]);
+ assert.deepEqual(actionEvents('start',{...lobby,phase:'prompt'}),['game_started']);
+ assert.deepEqual(actionEvents('replay',lobby),['play_again']);
+ assert.deepEqual(actionEvents('create',{...lobby,error:'bad'}),[]);
+ assert.deepEqual(actionEvents('watch',{...lobby,watch:true}),[]);
+});
+test('only observed host result transitions yield completion events once',()=>{
+ const vote={code:'ABCDE',isHost:true,phase:'vote',round:4,total:5};
+ const result={...vote,phase:'result'};
+ assert.deepEqual(completionEvents(vote,result),['round_completed']);
+ const final={...vote,round:5};
+ assert.deepEqual(completionEvents(final,{...final,phase:'result'}),['round_completed','game_completed']);
+ for(const [a,b] of [[null,result],[result,result],[vote,{...result,isHost:false}],[vote,{...result,watch:true}],[vote,{...result,code:'DEMO'}],[vote,{...result,round:5}],[vote,{...result,code:'OTHER'}]])assert.deepEqual(completionEvents(a,b),[]);
+});
+test('runtime sends only allowlisted event names and destination after consent',()=>{
+ const r=run();r.window.WVAnalytics.track('game_hosted');assert.equal(r.window.dataLayer.length,1);
+ r.click('yes');
+ for(const event of ['game_hosted','game_joined','game_started','round_completed','game_completed','practice_started','play_again'])r.window.WVAnalytics.track(event,{room:'PRIVATE',name:'NAME'});
+ r.window.WVAnalytics.track('PRIVATE');
+ const sent=r.window.dataLayer.filter(x=>x[0]==='event');
+ assert.equal(sent.length,7);
+ for(const x of sent)assert.equal(JSON.stringify(x[2]),'{"send_to":"G-KX6B40CHY8"}');
+ r.storage['wv-analytics-consent-v1']=JSON.stringify({choice:'no',at:Date.now()});
+ r.window.WVAnalytics.track('play_again');assert.equal(r.window.dataLayer.filter(x=>x[0]==='event').length,7);
+});
