@@ -6,6 +6,7 @@ import {POST} from './game.ts';
 const port=Number(process.env.PORT || 3000);
 const root=resolve('dist');
 const adsEnabled=process.env.ADS_ENABLED==='true';
+const analyticsEnabled=process.env.ANALYTICS_ENABLED==='true';
 const adsMode=process.env.ADS_TEST_MODE==='mock'?'mock':process.env.ADS_TEST_MODE==='google'?'google':'live';
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8'};
 const acceptsGzip=(header='')=>{
@@ -30,6 +31,11 @@ const server=createServer(async(req,res)=>{
     if(!path.startsWith(root+sep)){res.writeHead(403);return res.end('Forbidden')}
     let body=await readFile(path);
     const type=mime[extname(path)]||'application/octet-stream';
+    // Analytics is independent of advertising; never inject on invite/TV URLs.
+    if(analyticsEnabled&&extname(path)==='.html'&&!url.searchParams.has('room')&&!url.searchParams.has('screen')){
+      body=Buffer.from(body.toString().replace('</head>',
+        '<link rel="stylesheet" href="/analytics.css"><script src="/analytics-runtime.js"></script></head>'));
+    }
     // Runtime flag avoids a rebuild and applies equally to the React app and public pages.
     if(adsEnabled&&extname(path)==='.html'&&url.searchParams.get('screen')!=='tv'){
       body=Buffer.from(body.toString().replace('</head>',

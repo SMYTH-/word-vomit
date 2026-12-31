@@ -66,16 +66,18 @@ test('built server public routes and disabled/enabled HTML injection',async()=>{
  const dir=mkdtempSync(join(tmpdir(),'wv-ad-http-'));
  for(const enabled of ['false','true']){
   const port=enabled==='true'?39211:39210;
-  const child=spawn(process.execPath,['server/index.mjs'],{env:{...process.env,PORT:String(port),DATA_DIR:dir,ADS_ENABLED:enabled,ADS_TEST_MODE:'mock'},stdio:['ignore','pipe','pipe']});
+  const child=spawn(process.execPath,['server/index.mjs'],{env:{...process.env,PORT:String(port),DATA_DIR:dir,ADS_ENABLED:enabled,ADS_TEST_MODE:'mock',ANALYTICS_ENABLED:enabled==='true'?'false':'true'},stdio:['ignore','pipe','pipe']});
   try{
    await new Promise((resolve,reject)=>{child.stdout.once('data',resolve);child.once('error',reject);child.once('exit',code=>reject(new Error('server exited '+code)))});
    for(const route of ['/','/how-to-play','/how-to-play.html','/about.html','/faq','/faq.html','/contact.html','/privacy.html']){
      const res=await fetch('http://127.0.0.1:'+port+route);assert.equal(res.status,200,route);const html=await res.text();
      assert.equal(html.includes('src="/ads-runtime.js"'),enabled==='true',route);
      assert.equal(html.includes('pagead2.googlesyndication.com'),false);
+     assert.equal(html.includes('src="/analytics-runtime.js"'),enabled==='false',route);
      assert.equal(res.headers.has('set-cookie'),false);
    }
-   const tv=await fetch('http://127.0.0.1:'+port+'/?room=ABCDE&screen=tv');assert.equal((await tv.text()).includes('src="/ads-runtime.js"'),false);
+   const tv=await fetch('http://127.0.0.1:'+port+'/?room=ABCDE&screen=tv');const tvHtml=await tv.text();assert.equal(tvHtml.includes('src="/ads-runtime.js"'),false);assert.equal(tvHtml.includes('src="/analytics-runtime.js"'),false);
+   const invite=await fetch('http://127.0.0.1:'+port+'/?room=ABCDE');assert.equal((await invite.text()).includes('src="/analytics-runtime.js"'),false);
    for(const route of ['/llms.txt','/llm.txt','/ads.txt','/robots.txt','/sitemap.xml'])assert.equal((await fetch('http://127.0.0.1:'+port+route)).status,200);
    assert.equal((await fetch('http://127.0.0.1:'+port+'/not-a-page')).status,404);
   }finally{child.kill();await new Promise(r=>child.once('exit',r));}

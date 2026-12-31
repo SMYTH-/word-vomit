@@ -1,0 +1,7 @@
+# Optional GA4 analytics
+
+Container GTM-K7DB6G6Q, GA4 G-KX6B40CHY8. Default off in source; production can enable independently with Railway `ANALYTICS_ENABLED=true`. No effect on ADS_ENABLED. The local script loads before any Google script, defaults all advertising and analytics consent to denied, then loads the GTM container only after an explicit analytics opt-in (basic consent mode). Choices expire after 180 days. Privacy page #analytics allows withdrawal; a loaded container is disabled and page reloads without it. No noscript iframe. Invite and TV URLs and their referrers are excluded. Page-location/referrer parameters exclude queries and fragments. Do not add gameplay data or player identifiers to the data layer. This integration measures ordinary page visits, not specific gameplay events.
+
+Google settings: Enhanced Measurement off; GTM version 2 disabled all automatic event detection and user-provided data capabilities; Google Signals off. Keep those restrictions, and review any future tag before publication. No marketing tags or custom HTML tags. No analytics in native apps.
+
+Test: npm run build && npm test. Run ANALYTICS_ENABLED=true ADS_ENABLED=false npm start; in a clean browser no Google requests until Allow analytics; decline and reload, then allow, and revoke from Privacy. Inspect requests for page URL/referrer and no sensitive data. In Google Analytics Realtime verify consented visits. To turn analytics off, remove or set ANALYTICS_ENABLED=false. AdSense remains independent.
